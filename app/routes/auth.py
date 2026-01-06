@@ -3,28 +3,30 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 auth_bp = Blueprint('auth', __name__)
 
 USER_CREDENTIALS = {
-    'username': 'admin',
-    'password': '1234'
+    'admin': '1234'  # username: password
 }
 
 @auth_bp.route('/login', methods=["GET", "POST"])
 def login():
+    if 'user' in session:
+        return redirect(url_for('tasks.view_tasks'))
+    
     if request.method == "POST":
-        username = request.form.get('username')
-        password = request.form.get('password')
-
-        # Fixed typo: 'useranme' -> 'username'
-        if username == USER_CREDENTIALS['username'] and password == USER_CREDENTIALS['password']:
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+        
+        if (username in USER_CREDENTIALS and 
+            password == USER_CREDENTIALS[username]):
             session['user'] = username
-            flash('Login Successful', 'success')
-            return redirect(url_for('tasks.view_tasks'))  # Added redirect after successful login
+            flash('Login successful!', 'success')
+            return redirect(url_for('tasks.view_tasks'))
         else:
-            flash('Invalid username or password', 'danger')
-
+            flash('Invalid credentials', 'danger')
+    
     return render_template('login.html')
 
 @auth_bp.route('/logout')
 def logout():
     session.pop('user', None)
-    flash('Logged out', 'info')
+    flash('Logged out successfully', 'info')
     return redirect(url_for('auth.login'))

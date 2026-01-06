@@ -1,48 +1,67 @@
 {% extends "base.html" %}
-{% block title %} Tasks {% endblock %}
+{% block title %}Tasks{% endblock %}
 
 {% block content %}
-
 <div class="task-box">
     <h2>Your Tasks</h2>
-    <form action="{{url_for('tasks.add_tasks')}}" method="POST" class="task-form">
+    
+    <!-- Add Task Form -->
+    <form action="{{ url_for('tasks.add_task') }}" method="POST" class="task-form">
         <input type="text" name="title" placeholder="New task" required>
         <button type="submit" class="btn">Add</button>
     </form>
 
     {% if tasks %}
-    <form method="POST" action="{{url_for('tasks.clear_tasks')}}">
+    <!-- Clear All Tasks Button -->
+    <form method="POST" action="{{ url_for('tasks.clear_tasks') }}" class="clear-form">
         <button type="submit" class="btn btn-clear">Clear All Tasks</button>
     </form>
+    
     <br>
+    
+    <!-- Tasks Table -->
     <table class="task-table">
         <thead>
             <tr>
+                <th>#</th>
                 <th>Task</th>
                 <th>Status</th>
-                <th>Change</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for task in tasks %}
             <tr>
                 <td>{{ loop.index }}</td>
-                <td>{{ loop.title }}</td>
                 <td>
-                    <span class="badge {{ task.status|lower}}" >{{task.status}}</span>
+                    <!-- Optional: Make tasks editable inline -->
+                    <form action="{{ url_for('tasks.edit_task', task_id=task.id) }}" method="POST" class="inline-form">
+                        <input type="text" name="title" value="{{ task.title }}" class="task-title-input">
+                        <button type="submit" class="btn-small btn-edit">✏️</button>
+                    </form>
                 </td>
                 <td>
-                    <form action="{{ url_for('tasks.toogle_status', task_id=task.id)}}" method="post">
-                        <button type="submit" class="btn-small">Next</button>
-                    </form>
+                    <span class="badge {{ task.status|lower }}">{{ task.status }}</span>
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <!-- Toggle Status Button -->
+                        <form action="{{ url_for('tasks.toggle_status', task_id=task.id) }}" method="POST" class="inline-form">
+                            <button type="submit" class="btn-small">Next Status</button>
+                        </form>
+                        
+                        <!-- Delete Button -->
+                        <form action="{{ url_for('tasks.delete_task', task_id=task.id) }}" method="POST" class="inline-form">
+                            <button type="submit" class="btn-small btn-delete">🗑️</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
     {% else %}
-        <p>No tasks yet, Add one above</p>
+        <p class="no-tasks">No tasks yet. Add one above!</p>
     {% endif %}
 </div>
-{% endblock %}
 {% endblock %}
